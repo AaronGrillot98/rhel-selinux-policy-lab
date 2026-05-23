@@ -1,0 +1,23 @@
+# Default: normalize text on commit, native checkout
+* text=auto
+
+# Force LF for files executed on Linux (bash scripts, SELinux policy, Makefile)
+*.sh        text eol=lf
+Makefile    text eol=lf
+*.te        text eol=lf
+*.fc        text eol=lf
+*.if        text eol=lf
+
+# Force LF for audit log fixtures and configs parsed on Linux
+*.log       text eol=lf
+*.conf      text eol=lf
+
+# PowerShell stays CRLF (Windows-native)
+*.ps1       text eol=crlf
+
+# Treat as binary (no normalization)
+*.png       binary
+*.jpg       binary
+*.gif       binary
+*.pp        binary
+*.mod       binary

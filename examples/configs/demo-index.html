@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>rhel-selinux-policy-lab demo</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; color: #1f2328; }
+        code { background: #f6f8fa; padding: 0.1rem 0.3rem; border-radius: 3px; }
+        h1 { margin-bottom: 0.25rem; }
+        .meta { color: #57606a; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <h1>It works (and SELinux let it through).</h1>
+    <p class="meta">rhel-selinux-policy-lab &mdash; demo content served from <code>/srv/demo-web</code></p>
+    <p>
+        If you can see this page, your Apache instance is reading content from
+        <code>/srv/demo-web</code> with the correct SELinux label
+        (<code>httpd_sys_content_t</code>). That means the
+        <code>semanage fcontext</code> + <code>restorecon</code> pair did its job.
+    </p>
+    <p>
+        Try removing the label and observe the denial:
+    </p>
+    <pre><code>sudo semanage fcontext -d "/srv/demo-web(/.*)?"
+sudo restorecon -Rv /srv/demo-web
+curl -I http://lab-host/</code></pre>
+    <p>Then watch a fresh AVC denial land in <code>/var/log/audit/audit.log</code>.</p>
+</body>
+</html>

@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+#
+# rhel-selinux-policy-lab -- minimal custom SELinux policy module.
+#
+# This module declares a dedicated file type (demo_web_content_t) for the
+# lab's demo web content and grants httpd_t exactly the permissions it
+# needs to read it. Nothing broader.
+#
+# Build with: ./build_policy_module.sh
+# Remove with: sudo semodule -r demo_httpd_custom
+#
+# When NOT to write a custom module:
+#   - When 'semanage fcontext' + 'restorecon' on an existing labeled type
+#     (e.g. httpd_sys_content_t) would fix the denial.
+#   - When a documented SELinux boolean controls the access. Run
+#     'sudo getsebool -a' and 'audit2why' before reaching for a module.
+#   - When the audit2allow output you would install grants more than the
+#     denial requires. Read every rule before semodule -i.
+#
+# See README.md in this directory for the rationale and the relabeling
+# alternative.
+
+module demo_httpd_custom 1.0.0;
+
+require {
+    type httpd_t;
+    attribute file_type;
+    class file { read open getattr ioctl lock };
+    class dir  { read search getattr open ioctl };
+}
+
+########################################
+# Declarations
+#
+# A dedicated type for the lab's demo content. Only httpd_t will have
+# rules referencing it. That is least privilege in practice: a single
+# domain is the only thing allowed to touch this label.
+
+type demo_web_content_t;
+typeattribute demo_web_content_t file_type;
+
+########################################
+# Rules
+#
+# Grant Apache exactly the file/dir permissions it needs to serve
+# static HTML and nothing more. No write, no relabel, no exec.
+
+allow httpd_t demo_web_content_t:dir  { read search getattr open ioctl };
+allow httpd_t demo_web_content_t:file { read open getattr ioctl lock };

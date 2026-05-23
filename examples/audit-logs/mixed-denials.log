@@ -1,0 +1,27 @@
+# Synthetic audit log — five distinct AVC denials in one file, simulating
+# what 'ausearch -m AVC' might return for a recent enforcement window.
+#
+# Denial 1: httpd reads /home/labuser/public_html/index.html (user_home_t)
+# Denial 2: httpd reads /srv/demo-web/index.html (default_t)
+# Denial 3: httpd binds tcp/8888 (unreserved_port_t)
+# Denial 4: httpd writes /var/lib/labapp/state (var_lib_t -> wrong target type)
+# Denial 5: httpd reading a *directory* under /home/labuser (user_home_dir_t)
+#
+# Hostname: lab-host. Synthetic fixture for rhel-selinux-policy-lab.
+----
+time->Tue May 14 12:00:00 2026
+type=PROCTITLE msg=audit(1715731200.120:455): proctitle=2F7573722F7362696E2F6874747064202D444F524547524F554E44
+type=SYSCALL msg=audit(1715731200.120:455): arch=c000003e syscall=2 success=no exit=-13 a0=7f4c1c0a8c40 a1=0 a2=1b6 a3=0 items=1 ppid=2103 pid=2104 comm="httpd" exe="/usr/sbin/httpd" subj=system_u:system_r:httpd_t:s0 key=(null)
+type=AVC msg=audit(1715731200.123:456): avc:  denied  { read } for  pid=2104 comm="httpd" name="index.html" dev="dm-0" ino=12345 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_home_t:s0 tclass=file permissive=0
+----
+time->Tue May 14 12:05:00 2026
+type=AVC msg=audit(1715731500.882:603): avc:  denied  { read } for  pid=2210 comm="httpd" path="/srv/demo-web/index.html" dev="dm-0" ino=98765 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:default_t:s0 tclass=file permissive=0
+----
+time->Tue May 14 12:15:00 2026
+type=AVC msg=audit(1715732100.006:712): avc:  denied  { name_bind } for  pid=2304 comm="httpd" src=8888 scontext=system_u:system_r:httpd_t:s0 tcontext=system_u:object_r:unreserved_port_t:s0 tclass=tcp_socket permissive=0
+----
+time->Tue May 14 12:18:30 2026
+type=AVC msg=audit(1715732310.155:790): avc:  denied  { write } for  pid=2421 comm="httpd" path="/var/lib/labapp/state" dev="dm-0" ino=24680 scontext=system_u:system_r:httpd_t:s0 tcontext=system_u:object_r:var_lib_t:s0 tclass=file permissive=0
+----
+time->Tue May 14 12:22:00 2026
+type=AVC msg=audit(1715732520.044:801): avc:  denied  { read } for  pid=2480 comm="httpd" path="/home/labuser/public_html" scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_home_dir_t:s0 tclass=dir permissive=0

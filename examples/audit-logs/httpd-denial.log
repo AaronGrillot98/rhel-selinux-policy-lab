@@ -1,0 +1,12 @@
+# Synthetic audit log — Apache (httpd) trying to read user-home content.
+# All values are fake. Hostname: lab-host. User: labuser. RFC 5737 TEST-NET-1
+# addresses (192.0.2.x) are used where any address appears.
+#
+# This file is a hand-authored fixture for the rhel-selinux-policy-lab.
+# It mimics raw /var/log/audit/audit.log output. Lines beginning with '#'
+# are comments and are ignored by the parser.
+type=PROCTITLE msg=audit(1715731200.120:455): proctitle=2F7573722F7362696E2F6874747064202D444F524547524F554E44
+type=SYSCALL msg=audit(1715731200.120:455): arch=c000003e syscall=2 success=no exit=-13 a0=7f4c1c0a8c40 a1=0 a2=1b6 a3=0 items=1 ppid=2103 pid=2104 auid=4294967295 uid=48 gid=48 euid=48 suid=48 fsuid=48 egid=48 sgid=48 fsgid=48 tty=(none) ses=4294967295 comm="httpd" exe="/usr/sbin/httpd" subj=system_u:system_r:httpd_t:s0 key=(null)
+type=CWD msg=audit(1715731200.120:455): cwd="/"
+type=PATH msg=audit(1715731200.120:455): item=0 name="/home/labuser/public_html/index.html" inode=12345 dev=fd:00 mode=0100644 ouid=1000 ogid=1000 rdev=00:00 obj=unconfined_u:object_r:user_home_t:s0 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=AVC msg=audit(1715731200.123:456): avc:  denied  { read } for  pid=2104 comm="httpd" name="index.html" dev="dm-0" ino=12345 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_home_t:s0 tclass=file permissive=0

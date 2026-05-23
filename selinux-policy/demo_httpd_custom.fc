@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+#
+# File contexts for the demo_httpd_custom module.
+# Bundled into the .pp via 'semodule_package -f', so installing the
+# module also tells the policy that /srv/demo-web should be labeled
+# demo_web_content_t. A subsequent 'restorecon -Rv /srv/demo-web'
+# applies the label.
+
+/srv/demo-web         -d  system_u:object_r:demo_web_content_t:s0
+/srv/demo-web(/.*)?       system_u:object_r:demo_web_content_t:s0

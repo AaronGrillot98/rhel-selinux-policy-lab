@@ -1,0 +1,8 @@
+# Runtime dependencies only.
+# Source of truth is pyproject.toml. This file exists for tools that
+# only consume requirements.txt (e.g. some scanners and Docker layers).
+# Install dev dependencies with: pip install -e ".[dev]"
+
+typer>=0.12,<1.0
+rich>=13.7,<14.0
+pydantic>=2.6,<3.0

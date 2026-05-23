@@ -1,0 +1,54 @@
+## <summary>Demo httpd custom policy for rhel-selinux-policy-lab.</summary>
+## <desc>
+##   <p>
+##     This .if (interface) file is provided for educational reference.
+##     It documents how other modules would request access to
+##     demo_web_content_t via a named interface, the way the SELinux
+##     reference policy is structured.
+##   </p>
+##   <p>
+##     The build_policy_module.sh script in this directory builds the
+##     module with raw <code>checkmodule</code> + <code>semodule_package</code>
+##     and does NOT process this file. The file lives here so a reader
+##     can see what an interface looks like before they go read the
+##     real ones in <code>/usr/share/selinux/devel/include/</code>.
+##   </p>
+## </desc>
+
+########################################
+## <summary>
+##  Read the lab's demo web content (demo_web_content_t).
+## </summary>
+## <param name="domain">
+##  <summary>
+##   The domain that should be allowed to read demo_web_content_t.
+##  </summary>
+## </param>
+#
+interface(`demo_httpd_custom_read_content',`
+    gen_require(`
+        type demo_web_content_t;
+    ')
+
+    allow $1 demo_web_content_t:dir  { read search getattr open ioctl };
+    allow $1 demo_web_content_t:file { read open getattr ioctl lock };
+')
+
+########################################
+## <summary>
+##  Search the directories that hold demo web content.
+##  Use this when a domain needs to traverse, but not read, the path.
+## </summary>
+## <param name="domain">
+##  <summary>
+##   The domain that should be allowed to search the directory tree.
+##  </summary>
+## </param>
+#
+interface(`demo_httpd_custom_search_dirs',`
+    gen_require(`
+        type demo_web_content_t;
+    ')
+
+    allow $1 demo_web_content_t:dir search;
+')
